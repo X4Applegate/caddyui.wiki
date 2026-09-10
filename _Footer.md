@@ -1,0 +1,1 @@
+[CaddyUI](https://github.com/X4Applegate/caddyui) · [Changelog](https://github.com/X4Applegate/caddyui/blob/main/CHANGELOG.md) · [Docker Hub](https://hub.docker.com/r/applegater/caddyui) · [Report an issue](https://github.com/X4Applegate/caddyui/issues) — never expose Caddy's admin port 2019 to the internet.
