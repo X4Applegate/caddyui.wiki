@@ -68,6 +68,7 @@ example.com {
 | `backend` | Forward host | `backend` |
 | `:8080` | Forward port | `8080` |
 | implicit HTTPS | Auto SSL + Force SSL | both on |
+| `tls internal` | Internal CA (self-signed) | issue from Caddy's built-in CA instead of ACME — see [[Certificates]] |
 
 | Caddyfile | Form field | Notes |
 |---|---|---|

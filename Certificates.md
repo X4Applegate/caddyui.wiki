@@ -30,6 +30,15 @@ A managed wildcard is a certificate-only fallback: requests that match no host g
 
 Route 53 users: the selected hosted-zone ID is passed to Caddy so `_acme-challenge` records cannot drift into a similarly named split-horizon zone. Turn off **Create public A records** on a host when the name is internal; DNS-01 keeps working.
 
+## Internal CA (self-signed) — `tls internal`
+
+For a service on a private network where a publicly trusted certificate isn't wanted or possible, a proxy host can be served from **Caddy's built-in internal CA** instead of ACME. On the proxy host's TLS section (with the certificate left on **Auto**), tick **Internal CA (self-signed)**. On the next sync CaddyUI emits a `tls.automation` policy scoped to that host's domains with the `internal` issuer, and excludes the host from DNS-01 issuance — the equivalent of a `tls internal` block in a Caddyfile.
+
+- The `internal` issuer is a **core Caddy module**, so no special Caddy build is required (unlike DNS-01, which needs the matching `caddy-dns` module).
+- Clients must **trust Caddy's root CA**, or they will see a certificate warning. Caddy's local root is under its data directory (`pki/authorities/local/root.crt`); install it on the machines that reach the service.
+- Only applies when the TLS certificate is **Auto**. A custom stored/file-path certificate or a managed DNS-01 certificate still takes precedence, and a host under a covering wildcard managed certificate is left to that certificate.
+- Added in v2.46.0 ([discussion #91](https://github.com/X4Applegate/caddyui/discussions/91)).
+
 ## Stored PEM certificates
 
 Paste the certificate chain and private key. CaddyUI stores them in its database, loads them into Caddy on every sync, and reads expiry and issuer from the PEM. Save again after replacing the PEM to push a renewal. **Import SSL from Porkbun** on the Certificates page pulls a domain's bundle straight from a Porkbun account when Porkbun credentials are saved.
