@@ -23,7 +23,7 @@ CaddyUI is a self-hosted web interface for [Caddy](https://caddyserver.com). Ins
 | [[Advanced Routes]] | Raw Caddyfile or JSON routes, custom listen ports, validation |
 | [[Certificates]] | Auto TLS, managed DNS-01 wildcards, PEM and file-path certificates, live TLS probe, export to a directory, fleet sync |
 | [[DNS Providers]] | Cloudflare, Porkbun, Namecheap, GoDaddy, DigitalOcean, Hetzner, Amazon Route 53, Gandi |
-| [[Caddy Fleet]] | Managing several Caddy servers, connection options, Sync configuration, Also deploy to, node-local resources, sync holds and failed syncs |
+| [[Caddy Fleet]] | Managing several Caddy servers, connection options, Sync configuration, Also deploy to, automatic deployment targets, node-local resources, sync holds and failed syncs |
 | [[Observability]] | Visitor analytics and retention, Live Traffic, Server Logs, file access logs, Prometheus metrics, CrowdSec, health checks, Activity log |
 | [[Security and Users]] | Roles, ownership, groups, 2FA, CAPTCHA, sessions, allowlists, built-in hardening, keeping the admin API private |
 | [[Snapshots and Backup]] | Config snapshots, restore, diff, database backup on SQLite and MariaDB |

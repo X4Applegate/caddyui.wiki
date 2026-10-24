@@ -2,11 +2,14 @@
 
 One CaddyUI manages many Caddy instances. Every proxy host, redirection, advanced route and certificate belongs to exactly one server, so cross-server conflicts cannot happen; the active server is always visible in the application shell and switching is one click.
 
+A fleet is **one** CaddyUI driving several Caddy servers. Two separate CaddyUI installations are not a fleet, even if they point at the same Caddy: each has its own database, neither lists what the other created, and each one's sync overwrites the configuration the other pushed. Add the second Caddy under **Caddy Fleet** in the first CaddyUI instead.
+
 ![Caddy servers](https://raw.githubusercontent.com/X4Applegate/caddyui/main/docs/screenshots/caddy-servers.png)
 
 - [Adding a server](#adding-a-server)
 - [Ways to reach a remote admin API](#ways-to-reach-a-remote-admin-api)
 - [Sync configuration and Also deploy to](#sync-configuration-and-also-deploy-to)
+- [Automatic deployment targets](#automatic-deployment-targets)
 - [Node-local resources](#node-local-resources)
 - [How syncing works](#how-syncing-works)
 - [Sync holds and failed syncs](#sync-holds-and-failed-syncs)
@@ -45,6 +48,28 @@ Examples for the socket and Basic Auth setups, plus UFW/iptables rules, are in [
 
 - **Sync configuration** (Caddy Fleet → target row) copies the *selected* environment's whole managed configuration onto the target: proxy hosts, redirections, advanced routes and every certificate. It is a non-destructive merge: missing resources are created, resources paired by an earlier deployment are updated, target-only resources stay. Target DNS records and custom certificate choices on existing hosts are unchanged; ACME keys and uploaded private keys are never transferred (each server orders its own). The summary reads *certificates: N added, N updated* and notes any copied by file path only.
 - **Also deploy to** on any form creates or updates the same resource on the ticked servers. Repeating it is idempotent: CaddyUI tracks the source-to-target pairing and updates the existing row instead of creating a duplicate. A host's custom certificate is copied first so the reference resolves, and a covering managed wildcard is discovered and copied automatically.
+
+## Automatic deployment targets
+
+When one server is the configuration source for a fixed set of edge nodes, pick those nodes once under **Caddy Fleet → edit server → Automatic deployment targets** instead of ticking **Also deploy to** on every save. Off until you pick targets.
+
+| Goes to the targets automatically | Does not, use **Sync from current** on the target |
+|---|---|
+| Creating or editing a proxy host, redirection, advanced route or Layer4 proxy on the source in the web UI | Resources that already existed before the target was added. The save says how many were left behind |
+| The quick enable/disable and maintenance toggles, and the bulk actions *(v2.68.3)* | Caddyfile and JSON import, and the REST API |
+| A middleware profile attached to a copied host. Editing the profile re-syncs every server that uses it | Deletions, unless **Propagate deletions** is ticked on the source |
+
+**Node-local** resources stay on their own node, and certificates keep their own per-certificate targets.
+
+**When a target refuses a copy** *(v2.68.3)*, the save ends on a red notice that names the server and the reason, and the Activity Log entry (`proxy_cross_deploy`, `redirect_cross_deploy`, `raw_cross_deploy`) records the same reason. The common causes are:
+
+- the target is registered as **monitoring-only**, so CaddyUI never writes to it;
+- one of the host's names is already claimed on the target by a *different* host, for example one imported there before this server became its source (a host with exactly the same names is adopted and updated instead);
+- the target's Caddy could not be reached, so the copy was saved but not pushed.
+
+Until that is resolved, the target keeps serving its old version of the host, including the old access rules. Fix the cause, then save the host again or use **Sync from current**.
+
+Global settings work across the fleet as well: since v2.68.3, a **Settings** save that affects Caddy re-syncs every managed server, not only the selected one, so the global IP blocklist, global maintenance, the fallback page, stripped headers and the ACME resolvers reach every node at once.
 
 ## Node-local resources
 
